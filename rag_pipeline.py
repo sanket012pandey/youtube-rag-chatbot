@@ -45,30 +45,25 @@ Transcript:
 def format_docs(retrieved_doc):
     return '\n\n'.join(doc.page_content for doc in retrieved_doc)
 
-
 def build_chain_for_video(video_id: str):
-    # fetch transcript for this video
-    api = YouTubeTranscriptApi()
-
-    try:
-        fetched_transcript = api.fetch(video_id, languages=['en'])
-        transcript = ' '.join(snippet.text for snippet in fetched_transcript)
-    except TranscriptsDisabled:
-        raise ValueError("No transcript available for this video")
-
-    #chunks
-    chunks = text_splitter.create_documents([transcript])
-
-    # separate Chroma collection per video (so videos don't mix in search results)
+    collection_name = f'transcript_{video_id}'  # unique per video avoids cross-video collisions too
 
     vector_db = Chroma(
         persist_directory='chroma_db',
         embedding_function=embedding,
-        collection_name='transcripts123'
+        collection_name=collection_name
     )
 
-    #ensure to avoid duplicacy for same transcript twice so that db never gets full or slow 
     if vector_db._collection.count() == 0:
+        # only fetch + chunk + embed if this video hasn't been processed before
+        api = YouTubeTranscriptApi()
+        try:
+            fetched_transcript = api.fetch(video_id, languages=['hi' ,'en'])
+            transcript = ' '.join(snippet.text for snippet in fetched_transcript)
+        except TranscriptsDisabled:
+            raise ValueError("No transcript available for this video")
+
+        chunks = text_splitter.create_documents([transcript])
         vector_db.add_documents(chunks)
 
     retriever = vector_db.as_retriever(

@@ -12,7 +12,7 @@ load_dotenv()
 
 
 #model set 
-llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0.3, max_tokens=1000)
+llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0.3, max_tokens=500)
 
 embedding = HuggingFaceEmbeddings( model_name="sentence-transformers/all-MiniLM-L6-v2")
 
@@ -22,10 +22,20 @@ parser = StrOutputParser()
 #Indexing
 #1. doc ingestion
 video_id = "7ARBJQn6QkM"
-api = YouTubeTranscriptApi()
 
+
+collection_name = f'transcript{video_id}'
+vector_db = Chroma(
+    persist_directory='chroma_db',
+    embedding_function= embedding,
+    collection_name=collection_name
+)
+
+#to avoid duplicacy and adding same again and again 
+if vector_db._collection.count() == 0:
+    api = YouTubeTranscriptApi()
 try:
-    fetched_transcript = api.fetch(video_id, languages=['en'])
+    fetched_transcript = api.fetch(video_id, languages=['hi' ,'en'])
     transcript = ' '.join(snippet.text for snippet in fetched_transcript)
 
 except TranscriptsDisabled:
@@ -40,22 +50,12 @@ text_splitter  = SemanticChunker(
 )
 
 chunks  = text_splitter.create_documents([transcript])
-
-#store in db & creating external kb for agent
-vector_db = Chroma(
-    persist_directory='chroma_db',
-    embedding_function= embedding,
-    collection_name='transcripts123'
-)
-
-#to avoid duplicacy and adding same again and again 
-if vector_db._collection.count() == 0:
-    vector_db.add_documents(chunks) #external kb prepared
+vector_db.add_documents(chunks)
 
 #retriever
 retriever = vector_db.as_retriever(
     search_type = 'mmr' , 
-    search_kwargs ={'k':4 , 'lambda_mult':0.65}
+    search_kwargs ={'k':3 , 'lambda_mult':0.65}
 )
 
 
