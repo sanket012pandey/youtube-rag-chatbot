@@ -34,12 +34,11 @@ vector_db = Chroma(
 #to avoid duplicacy and adding same again and again 
 if vector_db._collection.count() == 0:
     api = YouTubeTranscriptApi()
-try:
-    fetched_transcript = api.fetch(video_id, languages=['hi' ,'en'])
-    transcript = ' '.join(snippet.text for snippet in fetched_transcript)
-
-except TranscriptsDisabled:
-    raise ValueError("No transcript available for this video")
+    try:
+        fetched_transcript = api.fetch(video_id, languages=['hi', 'en'])
+        transcript = ' '.join(s.text for s in fetched_transcript)
+    except TranscriptsDisabled:
+        raise ValueError("No transcript available for this video")
 
 #chunking  
 text_splitter  = SemanticChunker(
@@ -93,8 +92,8 @@ parllel_chain = RunnableParallel(
 main_chain = parllel_chain | prompt | llm | parser
 
 if __name__ == "__main__":
-    results = main_chain.invoke("summarize the video in 5 points")
+    results = main_chain.stream("summarize the video in 5 points")
     print(results)
 
-    results2 = main_chain.invoke("What does the speaker believe about the future of robotics?")
+    results2 = main_chain.stream("What does the speaker believe about the future of robotics?")
     print(results2)

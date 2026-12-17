@@ -80,3 +80,9 @@ def build_chain_for_video(video_id: str):
 
     chain = parllel_chain | prompt | llm | parser
     return chain
+
+#addition of streaming 
+def stream_feature(video_id: str , question:str):
+    chain = build_chain_for_video(video_id)
+    for token in chain.stream(question):
+        yield token
