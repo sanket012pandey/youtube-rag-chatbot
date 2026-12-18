@@ -1,3 +1,4 @@
+import traceback
 from fastapi import FastAPI , HTTPException
 from schema import InputSchema , OutputSchema
 from fastapi.responses import StreamingResponse
@@ -28,8 +29,9 @@ def ask_question(request:InputSchema):
             for token in chain.stream(request.question):
                 saved_new_cache.append(token)
                 yield token
-        except Exception:
-            yield "\n\n[Error: could not complete the answer. Please try again.]"
+        except Exception as e:
+            traceback.print_exc()                       
+            yield "[Error: please try again]"
             return
 
         answer = "".join(saved_new_cache).strip()

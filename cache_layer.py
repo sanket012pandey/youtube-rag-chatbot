@@ -35,9 +35,11 @@ def get_cache_result(input: InputSchema):
    
     for key in redis_client.scan_iter(f'cache_key:{input.video_id}:*'):
         saved = redis_client.get(key)
-        if not saved:
+        if  not  saved: 
             continue
         saved = json.loads(saved)
+        if 'embedding' not in saved:         
+            continue
         score = float(np.dot(query_vector, saved['embedding']))
         if score > best_score:
             best_score, best_result = score, saved
@@ -64,5 +66,5 @@ def save_new_cache(input: InputSchema , answer:str):
     data['embedding'] = embedd_question(input.question).tolist() 
 
     
-    redis_client.setex(cache_key, 500, response_data.model_dump_json())
+    redis_client.setex(cache_key, 600 , json.dumps(data))
     return response_data
