@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AskTube</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1c;
+      --surface-2: #242427;
+      --surface-3: #2f2f33;
+      --ink: #f1f1f1;
+      --ink-dim: #a0a0a6;
+      --ink-faint: #6e6e75;
+      --red: #ff3d3d;
+      --red-deep: #c62828;
+      --line: #2a2a2e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+
+    body {
+      min-width: 300px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    svg { display: block; }
+
+    /* ── Header ───────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 10px 12px 16px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      width: 32px;
+      height: 23px;
+      background: var(--red);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo::after {
+      content: "";
+      border-left: 9px solid #fff;
+      border-top: 5.5px solid transparent;
+      border-bottom: 5.5px solid transparent;
+      margin-left: 2px;
+    }
+
+    .brand { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+
+    .header-actions { margin-left: auto; display: flex; gap: 2px; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-dim);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .icon-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+
+    /* ── Current video card ───────────────── */
+    .video-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 16px 0;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .thumb {
+      width: 92px;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .video-card.none .thumb { display: none; }
+
+    .video-meta { min-width: 0; flex: 1; }
+
+    .video-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-status {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .video-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+    .video-card.none .video-status::before { background: var(--ink-faint); }
+
+    /* ── Chat ─────────────────────────────── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-3) transparent;
+    }
+
+    .thread {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty {
+      margin: auto;
+      padding: 24px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 61, 61, 0.12);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      margin-bottom: 6px;
+    }
+
+    .empty h2 { font-size: 17px; font-weight: 600; }
+    .empty p { font-size: 12.5px; line-height: 1.6; color: var(--ink-dim); max-width: 270px; }
+
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .suggestion {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .suggestion:hover { background: var(--surface-2); border-color: var(--surface-3); }
+    .suggestion:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+
+    .msg {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      animation: rise 0.18s ease;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--red-deep);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      max-width: 94%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 5px;
+    }
+
+    /* blinking cursor while the answer is typing */
+    .msg.bot.streaming::after {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      border-radius: 1px;
+      background: var(--red);
+      animation: blink 1s steps(2) infinite;
+    }
+
+    .msg.loading {
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 13px;
+      color: var(--ink-dim);
+    }
+
+    .dots { display: inline-flex; gap: 4px; }
+    .dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-dim);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .dots i:nth-child(2) { animation-delay: 0.15s; }
+    .dots i:nth-child(3) { animation-delay: 0.3s; }
+
+    .msg.error {
+      align-self: flex-start;
+      background: rgba(255, 61, 61, 0.08);
+      border: 1px solid rgba(255, 61, 61, 0.3);
+      color: #ffa3a3;
+      font-size: 13px;
+    }
+
+    .msg.note {
+      align-self: center;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    /* clickable timestamps like [4:07] */
+    .ts {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 1px 8px;
+      border-radius: 20px;
+      background: var(--surface-3);
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      vertical-align: 1px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ts:hover { background: var(--red); color: #fff; }
+    .ts:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+
+    .msg-actions { align-self: flex-start; display: flex; gap: 2px; margin-top: -6px; }
+    .msg-actions button {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      transition: background 0.15s, color 0.15s;
+    }
+    .msg-actions button:hover { background: var(--surface-2); color: var(--ink); }
+
+    /* ── Composer ─────────────────────────── */
+    .composer {
+      flex-shrink: 0;
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 6px 6px 6px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus-within { border-color: var(--red); }
+
+    #question {
+      flex: 1;
+      max-height: 140px;
+      padding: 7px 0;
+      background: none;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    #question::placeholder { color: var(--ink-dim); }
+    #question:disabled { cursor: not-allowed; }
+
+    #send-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    #send-btn:hover:not(:disabled) { background: #ff5656; }
+    #send-btn:active:not(:disabled) { transform: scale(0.94); }
+    #send-btn:disabled { background: var(--surface-3); color: var(--ink-faint); cursor: not-allowed; }
+    #send-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #send-btn .icon-stop { display: none; }
+    #send-btn.stop { background: var(--ink); color: var(--bg); }
+    #send-btn.stop .icon-send { display: none; }
+    #send-btn.stop .icon-stop { display: block; }
+
+    .hint { margin-top: 8px; text-align: center; font-size: 11px; color: var(--ink-faint); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .msg, .dots i, .msg.bot.streaming::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo" aria-hidden="true"></div>
+    <span class="brand">AskTube</span>
+    <div class="header-actions">
+      <button id="new-chat-btn" class="icon-btn" title="New chat" aria-label="New chat" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button id="close-btn" class="icon-btn" title="Close" aria-label="Close panel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="video-card" class="video-card none">
+    <img id="video-thumb" class="thumb" alt="">
+    <div class="video-meta">
+      <div id="video-title" class="video-title">Detecting video…</div>
+      <div id="video-status" class="video-status">Looking at your current tab</div>
+    </div>
+  </section>
+
+  <main id="chat-area" class="chat-area">
+    <div id="no-video" class="empty">
+      <div class="empty-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+      </div>
+      <h2>No video open</h2>
+      <p>Open any YouTube video and this panel connects to it automatically.</p>
+    </div>
+  </main>
+
+  <footer class="composer">
+    <div class="input-box">
+      <textarea id="question" rows="1" placeholder="Open a YouTube video first" disabled></textarea>
+      <button id="send-btn" title="Send" aria-label="Send" disabled>
+        <svg class="icon-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg class="icon-stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+      </button>
+    </div>
+    <div class="hint">Enter to send · Shift + Enter for a new line</div>
+  </footer>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

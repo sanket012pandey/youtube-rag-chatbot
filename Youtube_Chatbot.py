@@ -12,8 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 #model set
-llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash", temperature=0.3,
-                             max_output_tokens=1024, thinking_budget=0)
+llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash", temperature=0.3, max_output_tokens=1024, thinking_budget=0)
 
 embedding = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 

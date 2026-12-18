@@ -1,17 +1,30 @@
 {
   "manifest_version": 3,
-  "name": "AskTube - YouTube RAG Chatbot",
-  "version": "1.0",
-  "description": "Ask questions about any YouTube video using RAG",
-  "permissions": ["activeTab", "tabs"],
-  "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "48": "asktube-icon.png"
-    }
+  "name": "AskTube",
+  "version": "2.0",
+  "description": "Ask questions about any YouTube video, answered from its transcript.",
+  "permissions": ["sidePanel", "scripting"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "icons": {
-    "48": "asktube-icon.png"
+    "16": "asktube-icon.png",
+    "48": "asktube-icon.png",
+    "128": "asktube-icon.png"
   },
-  "host_permissions": ["http://127.0.0.1:8000/*"]
+  "action": {
+    "default_title": "Open AskTube",
+    "default_icon": {
+      "16": "asktube-icon.png",
+      "32": "asktube-icon.png"
+    }
+  }
 }
