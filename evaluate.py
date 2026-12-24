@@ -4,7 +4,7 @@ from ragas.llms import LangchainLLMWrapper
 from ragas.embeddings import LangchainEmbeddingsWrapper
 from langchain_groq import ChatGroq
 from datasets import Dataset
-from Youtube_Chatbot import main_chain, retriever, embedding
+from Testing_scripts.Youtube_Chatbot_testing import main_chain, retriever, embedding
 
 # Separate, higher-token-limit LLM just for judging
 judge_llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0, max_tokens=4000)
