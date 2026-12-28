@@ -1,13 +1,61 @@
 import traceback
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI , HTTPException , UploadFile , File
 from schema import InputSchema , OutputSchema
 from fastapi.responses import StreamingResponse
 from rag_pipeline import build_chain_for_video
 from cache_layer import get_cache_result, save_new_cache
+from rag_tool2 import make_doc_id , index_pdf , build_doc_chain
+from pydantic import BaseModel
+from fastapi.concurrency import run_in_threadpool
+import os, tempfile
 
-app = FastAPI(title='YouTube RAG Chatbot API')
+app = FastAPI(title='Varuna')
+
+MAX_MB =30
+
+@app.post("/upload")
+async def upload_doc(file: UploadFile = File(...)):
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+
+    data = await file.read()
+    if len(data) > MAX_MB * 1024 * 1024:
+        raise HTTPException(status_code=400, detail=f"File too large (max {MAX_MB} MB).")
+
+    doc_id = make_doc_id(data)
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+        tmp.write(data)
+        tmp_path = tmp.name
+    try:
+        chunks = await run_in_threadpool(index_pdf, tmp_path, doc_id)   
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    finally:
+        os.remove(tmp_path)                    
+
+    return {"doc_id": doc_id, "filename": file.filename, "chunks": chunks}
 
 
+class DocQuestion(BaseModel):
+    doc_id: str
+    question: str
+
+@app.post("/ask-doc")
+def ask_doc(request: DocQuestion):
+    try:
+        chain = build_doc_chain(request.doc_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    def generate():
+        try:
+            for token in chain.stream(request.question):
+                yield token
+        except Exception as e:
+            traceback.print_exc()
+            yield "\n\n[Error: could not complete the answer. Please try again.]"
+
+    return StreamingResponse(generate(), media_type="text/plain")
 
 @app.post('/ask' , response_model=OutputSchema)
 def ask_question(request:InputSchema):

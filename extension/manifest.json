@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "AskTube",
-  "version": "2.0",
-  "description": "Ask questions about any YouTube video, answered from its transcript.",
-  "permissions": ["sidePanel", "scripting"],
+  "name": "Varuna",
+  "version": "4.0",
+  "description": "Chat with any YouTube video or PDF, answered only from its content.",
+  "permissions": [
+    "sidePanel",
+    "scripting",
+    "storage"
+  ],
   "host_permissions": [
     "https://www.youtube.com/*",
     "http://127.0.0.1:8000/*",
@@ -16,15 +20,16 @@
     "default_path": "sidepanel.html"
   },
   "icons": {
-    "16": "asktube-icon.png",
-    "48": "asktube-icon.png",
-    "128": "asktube-icon.png"
+    "16": "icons/varuna-16.png",
+    "32": "icons/varuna-32.png",
+    "48": "icons/varuna-48.png",
+    "128": "icons/varuna-128.png"
   },
   "action": {
-    "default_title": "Open AskTube",
+    "default_title": "Open Varuna",
     "default_icon": {
-      "16": "asktube-icon.png",
-      "32": "asktube-icon.png"
+      "16": "icons/varuna-16.png",
+      "32": "icons/varuna-32.png"
     }
   }
 }

@@ -1,4 +1,4 @@
-// Clicking the AskTube toolbar icon opens the side panel (instead of a popup)
+// Clicking the Varuna toolbar icon opens the side panel (instead of a popup)
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((err) => console.error("Side panel setup failed:", err));

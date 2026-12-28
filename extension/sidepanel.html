@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AskTube</title>
+  <title>Varuna</title>
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --bg: #0f0f0f;
       --surface: #1a1a1c;
       --surface-2: #242427;
@@ -15,7 +16,36 @@
       --ink-faint: #6e6e75;
       --red: #ff3d3d;
       --red-deep: #c62828;
+      --user-ink: #ffffff;
       --line: #2a2a2e;
+      --ok: #4cd18a;
+      --blue: #8fb8ff;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --err-bg: rgba(255, 61, 61, 0.09);
+      --err-line: rgba(255, 61, 61, 0.32);
+      --err-ink: #ffa3a3;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f6f8;
+      --surface: #ffffff;
+      --surface-2: #f0f0f3;
+      --surface-3: #e5e5ea;
+      --ink: #17171a;
+      --ink-dim: #5c5c66;
+      --ink-faint: #8d8d96;
+      --red: #e8231a;
+      --red-deep: #d92b22;
+      --user-ink: #ffffff;
+      --line: #e2e2e8;
+      --ok: #1f9d5c;
+      --blue: #2f6fe0;
+      --shadow: 0 12px 32px rgba(20, 20, 40, 0.14);
+      --err-bg: #fff1f0;
+      --err-line: #ffc9c4;
+      --err-ink: #b3261e;
+      color-scheme: light;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -32,10 +62,12 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+      transition: background 0.25s, color 0.25s;
     }
 
     button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-    svg { display: block; }
+    svg { display: block; flex-shrink: 0; }
 
     /* ── Header ───────────────────────────── */
     .header {
@@ -43,29 +75,18 @@
       align-items: center;
       gap: 10px;
       padding: 12px 10px 12px 16px;
-      border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
 
     .logo {
-      width: 32px;
-      height: 23px;
-      background: var(--red);
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(46, 207, 207, 0.25);
     }
 
-    .logo::after {
-      content: "";
-      border-left: 9px solid #fff;
-      border-top: 5.5px solid transparent;
-      border-bottom: 5.5px solid transparent;
-      margin-left: 2px;
-    }
-
-    .brand { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
 
     .header-actions { margin-left: auto; display: flex; gap: 2px; }
 
@@ -82,76 +103,24 @@
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .icon-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 
-    /* ── Current video card ───────────────── */
-    .video-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 12px 16px 0;
-      padding: 10px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      flex-shrink: 0;
-    }
-
-    .thumb {
-      width: 92px;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--surface-2);
-      flex-shrink: 0;
-    }
-    .video-card.none .thumb { display: none; }
-
-    .video-meta { min-width: 0; flex: 1; }
-
-    .video-title {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.35;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .video-status {
-      margin-top: 5px;
-      font-size: 11.5px;
-      color: var(--ink-dim);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .video-status::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--red);
-      flex-shrink: 0;
-    }
-    .video-card.none .video-status::before { background: var(--ink-faint); }
+    /* theme switch: sun/moon swap with a little spin */
+    .theme-btn svg { transition: transform 0.4s ease, opacity 0.2s; }
+    :root[data-theme="dark"] .theme-btn .moon,
+    :root[data-theme="light"] .theme-btn .sun { display: none; }
+    .theme-btn:active svg { transform: rotate(60deg) scale(0.85); }
 
     /* ── Chat ─────────────────────────────── */
     .chat-area {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 8px 16px 16px;
       display: flex;
       flex-direction: column;
       scrollbar-width: thin;
       scrollbar-color: var(--surface-3) transparent;
     }
 
-    .thread {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .thread { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 
     .empty {
       margin: auto;
@@ -163,19 +132,37 @@
       gap: 8px;
     }
 
-    .empty-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: rgba(255, 61, 61, 0.12);
-      color: var(--red);
-      display: grid;
-      place-items: center;
+    /* Varuna logo: spins once on open, on hover, and while an answer is coming */
+    .spark {
+      width: 56px;
+      height: 56px;
       margin-bottom: 6px;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(46, 207, 207, 0.28);
+      cursor: default;
     }
+    .spark img, .think-logo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+    .spark img { border-radius: 16px; }
+    .spark.intro img { animation: spin-once 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    .spark:hover img { animation: spin 1.4s linear infinite; }
 
-    .empty h2 { font-size: 17px; font-weight: 600; }
-    .empty p { font-size: 12.5px; line-height: 1.6; color: var(--ink-dim); max-width: 270px; }
+    .logo { transition: transform 0.3s; }
+    .logo:hover, body.busy .logo { animation: spin 1.4s linear infinite; }
+
+    .think-logo {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .think-logo img { border-radius: 6px; animation: spin 1.1s linear infinite; }
+
+    .empty h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.2px; }
+    .empty p { font-size: 12.5px; line-height: 1.6; color: var(--ink-dim); max-width: 280px; }
 
     .suggestions {
       display: flex;
@@ -193,9 +180,9 @@
       border: 1px solid var(--line);
       text-align: left;
       font-size: 13px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
-    .suggestion:hover { background: var(--surface-2); border-color: var(--surface-3); }
+    .suggestion:hover { background: var(--surface-2); border-color: var(--surface-3); transform: translateX(2px); }
     .suggestion:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 
     .msg {
@@ -212,7 +199,7 @@
     .msg.user {
       align-self: flex-end;
       background: var(--red-deep);
-      color: #fff;
+      color: var(--user-ink);
       border-bottom-right-radius: 5px;
     }
 
@@ -224,7 +211,6 @@
       border-bottom-left-radius: 5px;
     }
 
-    /* blinking cursor while the answer is typing */
     .msg.bot.streaming::after {
       content: "";
       display: inline-block;
@@ -260,35 +246,30 @@
 
     .msg.error {
       align-self: flex-start;
-      background: rgba(255, 61, 61, 0.08);
-      border: 1px solid rgba(255, 61, 61, 0.3);
-      color: #ffa3a3;
+      background: var(--err-bg);
+      border: 1px solid var(--err-line);
+      color: var(--err-ink);
       font-size: 13px;
     }
 
-    .msg.note {
-      align-self: center;
-      padding: 2px 8px;
-      font-size: 12px;
-      color: var(--ink-faint);
-    }
+    .msg.note { align-self: center; padding: 2px 8px; font-size: 12px; color: var(--ink-faint); }
 
-    /* clickable timestamps like [4:07] */
-    .ts {
+    /* citations: [4:07] jumps in the video, (p. 3) shows the PDF page */
+    .ts, .pg {
       display: inline-block;
       margin: 0 2px;
       padding: 1px 8px;
       border-radius: 20px;
       background: var(--surface-3);
-      color: var(--red);
       font-size: 11.5px;
       font-weight: 600;
       line-height: 1.5;
       vertical-align: 1px;
-      transition: background 0.15s, color 0.15s;
     }
+    .ts { color: var(--red); transition: background 0.15s, color 0.15s; }
     .ts:hover { background: var(--red); color: #fff; }
     .ts:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+    .pg { color: var(--blue); }
 
     .msg-actions { align-self: flex-start; display: flex; gap: 2px; margin-top: -6px; }
     .msg-actions button {
@@ -303,41 +284,360 @@
     }
     .msg-actions button:hover { background: var(--surface-2); color: var(--ink); }
 
-    /* ── Composer ─────────────────────────── */
-    .composer {
-      flex-shrink: 0;
-      padding: 12px 16px 14px;
-      border-top: 1px solid var(--line);
-    }
+    /* ── Composer card (Gemini-style) ─────── */
+    .composer { flex-shrink: 0; padding: 0 12px 12px; }
 
-    .input-box {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 6px 6px 6px 16px;
+    .composer-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 22px;
+      padding: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer-card:focus-within { border-color: var(--surface-3); box-shadow: var(--shadow); }
+    body.dragging .composer-card { border-color: var(--red); border-style: dashed; }
+
+    /* sources tray */
+    .tray { padding: 2px 4px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+    .tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-dim);
+    }
+    .tray-toggle {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      color: var(--ink-faint);
+      transition: transform 0.2s, background 0.15s;
+    }
+    .tray-toggle:hover { background: var(--surface-2); color: var(--ink); }
+    .tray.collapsed .tray-toggle { transform: rotate(180deg); }
+    .tray.collapsed .chips { display: none; }
+    .tray.collapsed { padding-bottom: 2px; }
+
+    .chips { display: flex; flex-direction: column; gap: 2px; }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 6px 6px;
+      border-radius: 12px;
+      animation: rise 0.2s ease;
+      transition: background 0.15s, opacity 0.2s;
+    }
+    .chip:hover { background: var(--surface-2); }
+    .chip.off { opacity: 0.5; }
+
+    .chip-thumb {
+      width: 34px;
+      height: 22px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--surface-3);
+      flex-shrink: 0;
+    }
+    .chip-yt {
+      width: 34px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--red);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chip-yt::after {
+      content: "";
+      border-left: 7px solid #fff;
+      border-top: 4.5px solid transparent;
+      border-bottom: 4.5px solid transparent;
+      margin-left: 1px;
+    }
+
+    /* file badge with a progress ring around it */
+    .file-badge {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .file-badge .core {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(255, 61, 61, 0.14);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .file-badge .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .file-badge .ring circle { fill: none; stroke-width: 2.5; }
+    .file-badge .ring .track { stroke: var(--surface-3); }
+    .file-badge .ring .bar {
+      stroke: var(--red);
+      stroke-linecap: round;
+      stroke-dasharray: 100.5;
+      stroke-dashoffset: 100.5;
+      transition: stroke-dashoffset 0.2s;
+    }
+    .chip[data-status="indexing"] .ring { animation: ring-spin 1s linear infinite; }
+    .chip[data-status="indexing"] .ring .bar { stroke-dashoffset: 70; }
+    .chip[data-status="ready"] .ring,
+    .chip[data-status="error"] .ring { display: none; }
+    .chip[data-status="ready"] .file-badge::after {
+      content: "";
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 8px no-repeat;
+      animation: pop 0.3s ease;
+    }
+    .chip[data-status="error"] .file-badge .core { background: var(--err-bg); color: var(--err-ink); }
+
+    .chip-text { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .chip-text b {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip-text small {
+      font-size: 11px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip[data-status="error"] .chip-text small { color: var(--err-ink); }
+
+    .chip-x {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-faint);
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .chip-x:hover { background: var(--surface-3); color: var(--ink); }
+    .chip-x:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+
+    .chip-add {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--red);
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255, 61, 61, 0.1);
+      flex-shrink: 0;
+    }
+
+
+    /* tap a chip to choose which source answers */
+    .chip.selectable { cursor: pointer; }
+    .chip.selectable:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+    .chip.selected { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--red); }
+    .radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--ink-faint);
+      flex-shrink: 0;
       transition: border-color 0.15s;
     }
-    .input-box:focus-within { border-color: var(--red); }
+    .chip.selected .radio {
+      border-color: var(--red);
+      background: radial-gradient(circle, var(--red) 0 4px, transparent 4.5px);
+      animation: pop 0.25s ease;
+    }
+
+    .source-tag {
+      align-self: flex-start;
+      max-width: 90%;
+      margin-bottom: -6px;
+      font-size: 11px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .source-tag.doc { color: var(--blue); }
 
     #question {
-      flex: 1;
+      display: block;
+      width: 100%;
       max-height: 140px;
-      padding: 7px 0;
+      padding: 8px 8px 4px;
       background: none;
       border: none;
       outline: none;
       resize: none;
       color: var(--ink);
       font: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       line-height: 1.5;
     }
-    #question::placeholder { color: var(--ink-dim); }
+    #question::placeholder { color: var(--ink-faint); }
     #question:disabled { cursor: not-allowed; }
 
+    .composer-row { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+
+    .composer-hint {
+      flex: 1;
+      min-width: 0;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── The ＋ button ─────────────────────── */
+    .plus-wrap { position: relative; }
+
+    .plus-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      isolation: isolate;
+    }
+    /* animated gradient ring */
+    .plus-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from var(--angle, 0deg), #ff3d3d, #ff8a3d, #ff3d8a, #8a5cff, #ff3d3d);
+      opacity: 0.35;
+      z-index: -2;
+      transition: opacity 0.2s;
+      animation: orbit 4s linear infinite;
+    }
+    .plus-btn::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      z-index: -1;
+      transition: background 0.15s;
+    }
+    .plus-btn:hover::before,
+    .plus-btn[aria-expanded="true"]::before,
+    .plus-btn:focus-visible::before { opacity: 1; }
+    .plus-btn:hover::after { background: var(--surface-3); }
+    .plus-btn:focus-visible { outline: none; }
+    .plus-btn svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .plus-btn[aria-expanded="true"] svg { transform: rotate(135deg); }
+    .plus-btn:active svg { transform: scale(0.85); }
+    .plus-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .plus-btn:disabled::before { animation: none; opacity: 0.2; }
+
+    /* one-time glow so new users notice it */
+    .plus-btn.hint::before { opacity: 1; }
+    .plus-btn.hint { animation: glow 1.6s ease-in-out 2; }
+
+    .plus-menu {
+      position: absolute;
+      left: -4px;
+      bottom: calc(100% + 12px);
+      width: 260px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      z-index: 40;
+      transform-origin: 20px 100%;
+      animation: menu-in 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 11px;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--surface-2); outline: none; }
+    .menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .menu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .menu-icon.pdf { background: rgba(255, 61, 61, 0.13); color: var(--red); }
+    .menu-icon.yt { background: var(--surface-3); color: var(--ink); }
+
+    .menu-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .menu-text b { font-size: 13px; font-weight: 600; }
+    .menu-text small { font-size: 11.5px; color: var(--ink-faint); line-height: 1.4; }
+
+    .switch {
+      width: 34px;
+      height: 20px;
+      border-radius: 20px;
+      background: var(--surface-3);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .switch.on { background: var(--red); }
+    .switch.on::after { transform: translateX(14px); }
+
+    .menu-foot {
+      margin-top: 4px;
+      padding: 8px 10px 4px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--ink-faint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Send ─────────────────────────────── */
     #send-btn {
       width: 36px;
       height: 36px;
@@ -349,34 +649,89 @@
       place-items: center;
       transition: background 0.15s, transform 0.1s;
     }
-    #send-btn:hover:not(:disabled) { background: #ff5656; }
+    #send-btn:hover:not(:disabled) { filter: brightness(1.08); }
     #send-btn:active:not(:disabled) { transform: scale(0.94); }
     #send-btn:disabled { background: var(--surface-3); color: var(--ink-faint); cursor: not-allowed; }
-    #send-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #send-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     #send-btn .icon-stop { display: none; }
     #send-btn.stop { background: var(--ink); color: var(--bg); }
     #send-btn.stop .icon-send { display: none; }
     #send-btn.stop .icon-stop { display: block; }
 
-    .hint { margin-top: 8px; text-align: center; font-size: 11px; color: var(--ink-faint); }
+    .footnote { margin-top: 8px; text-align: center; font-size: 11px; color: var(--ink-faint); }
 
+    /* ── Drag overlay & toast ─────────────── */
+    .drag-overlay {
+      position: absolute;
+      inset: 8px;
+      z-index: 50;
+      border: 2px dashed var(--red);
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .drag-overlay small { font-size: 12px; font-weight: 400; color: var(--ink-dim); }
+    .drag-overlay svg { color: var(--red); animation: float 1.2s ease-in-out infinite; }
+    body.dragging .drag-overlay { display: flex; }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 60px;
+      z-index: 45;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 12.5px;
+      line-height: 1.5;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.error { background: var(--err-ink); color: #fff; }
+
+    @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+    @keyframes orbit { to { --angle: 360deg; } }
     @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @keyframes blink { 50% { opacity: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin-once { from { transform: rotate(-360deg) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes ring-spin { to { transform: rotate(270deg); } }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes float { 50% { transform: translateY(-5px); } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255, 61, 61, 0.18); } }
+    @keyframes menu-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
     @keyframes bounce {
       0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
       40% { transform: translateY(-4px); opacity: 1; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .msg, .dots i, .msg.bot.streaming::after { animation: none; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
   <header class="header">
-    <div class="logo" aria-hidden="true"></div>
-    <span class="brand">AskTube</span>
+    <img class="logo" src="icons/varuna-logo.png" alt="" aria-hidden="true">
+    <span class="brand">Varuna</span>
     <div class="header-actions">
+      <button id="theme-btn" class="icon-btn theme-btn" title="Switch theme" aria-label="Switch to light theme">
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
       <button id="new-chat-btn" class="icon-btn" title="New chat" aria-label="New chat" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       </button>
@@ -386,34 +741,66 @@
     </div>
   </header>
 
-  <section id="video-card" class="video-card none">
-    <img id="video-thumb" class="thumb" alt="">
-    <div class="video-meta">
-      <div id="video-title" class="video-title">Detecting video…</div>
-      <div id="video-status" class="video-status">Looking at your current tab</div>
-    </div>
-  </section>
-
-  <main id="chat-area" class="chat-area">
-    <div id="no-video" class="empty">
-      <div class="empty-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-      </div>
-      <h2>No video open</h2>
-      <p>Open any YouTube video and this panel connects to it automatically.</p>
-    </div>
-  </main>
+  <main id="chat-area" class="chat-area"></main>
 
   <footer class="composer">
-    <div class="input-box">
-      <textarea id="question" rows="1" placeholder="Open a YouTube video first" disabled></textarea>
-      <button id="send-btn" title="Send" aria-label="Send" disabled>
-        <svg class="icon-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        <svg class="icon-stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
-      </button>
+    <div class="composer-card">
+      <div id="tray" class="tray" hidden>
+        <div class="tray-head">
+          <span id="tray-label">Answering from</span>
+          <button id="tray-toggle" class="tray-toggle" title="Show or hide sources" aria-label="Show or hide sources" aria-expanded="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div id="chips" class="chips"></div>
+      </div>
+
+      <textarea id="question" rows="1" placeholder="Open a YouTube video or add a PDF" disabled></textarea>
+
+      <div class="composer-row">
+        <div class="plus-wrap">
+          <button id="plus-btn" class="plus-btn" title="Add sources" aria-label="Add sources" aria-haspopup="menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+
+          <div id="plus-menu" class="plus-menu" role="menu" hidden>
+            <button id="menu-upload" class="menu-item" role="menuitem">
+              <span class="menu-icon pdf">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+              </span>
+              <span class="menu-text">
+                <b>Upload PDF</b>
+                <small>Then tap it to ask questions about it</small>
+              </span>
+            </button>
+
+            <div class="menu-foot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+              Tip: drag a PDF anywhere onto this panel
+            </div>
+          </div>
+        </div>
+
+        <span id="composer-hint" class="composer-hint"></span>
+
+        <button id="send-btn" title="Send" aria-label="Send" disabled>
+          <svg class="icon-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <svg class="icon-stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="hint">Enter to send · Shift + Enter for a new line</div>
+    <div class="footnote">Answers come only from your sources · Enter to send</div>
   </footer>
+
+  <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden>
+
+  <div class="drag-overlay" aria-hidden="true">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    Drop PDF to chat with it
+    <small>Up to 3 files · 20 MB each</small>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="sidepanel.js"></script>
 </body>

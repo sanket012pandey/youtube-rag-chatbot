@@ -7,28 +7,31 @@ from langchain_core.prompts import ChatPromptTemplate
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled
 from langchain_core.runnables import RunnableParallel, RunnablePassthrough, RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
+from langsmith import traceable
 from dotenv import load_dotenv
+import os 
+
+os.environ['LANGSMITH_PROJECT'] = 'final_pipeline_testing-01'
 
 load_dotenv()
 
 #models 
-llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash", temperature=0.3, max_tokens=1024 , thinking_budget=0 )
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    max_output_tokens=600,
+    thinking_level="low",  
+    max_retries=1,          
+    timeout=30,             
+)
 embedding = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 #structuring output
 parser = StrOutputParser()
 
 #spliiting text accordingly meaning
-text_splitter  = SemanticChunker(
-    embeddings=embedding,
-    breakpoint_threshold_type="percentile",
-    breakpoint_threshold_amount=95,
-    min_chunk_size=300
-)
-
-#addition of 2 nd spliteer to chunk large huge chunks of  semantic chunker to small 
-size_splitter = RecursiveCharacterTextSplitter(
-    chunk_size = 1000 ,
-    chunk_overlap = 100
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=75,
+    separators=["\n\n", "\n", ". ", " ", ""]
 )
 
 
@@ -49,10 +52,11 @@ Transcript:
     ("human", "{question}\n\nAnswer:")
 ])
 
-
+@traceable
 def format_docs(retrieved_doc):
     return '\n\n'.join(doc.page_content for doc in retrieved_doc)
 
+@traceable
 def build_chain_for_video(video_id: str):
     collection_name = f'transcript_{video_id}'  # unique per video avoids cross-video collisions too
 
@@ -71,8 +75,7 @@ def build_chain_for_video(video_id: str):
         except TranscriptsDisabled:
             raise ValueError("No transcript available for this video")
         
-        semantic_chunks = text_splitter.create_documents([transcript])
-        chunks = size_splitter.split_documents(semantic_chunks)
+        chunks = text_splitter.create_documents([transcript])
         vector_db.add_documents(chunks)
 
     retriever = vector_db.as_retriever(
@@ -91,6 +94,7 @@ def build_chain_for_video(video_id: str):
     return chain
 
 #addition of streaming 
+@traceable
 def stream_feature(video_id: str , question:str):
     chain = build_chain_for_video(video_id)
     for token in chain.stream(question):
