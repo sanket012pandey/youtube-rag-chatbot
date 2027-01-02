@@ -5,7 +5,7 @@ from langchain_core.messages import BaseMessage ,HumanMessage
 from typing import TypedDict , Annotated ,List
 from langgraph.prebuilt import ToolNode , tools_condition
 from dotenv import load_dotenv
-from Toolkit.tools import search , youtube_qa
+from Toolkit.tools import search , youtube_qa , doc_qa
 import os 
 
 
@@ -20,7 +20,7 @@ chat_llm = ChatOpenAI(
     max_retries=2,
 )
 
-tools =[search , youtube_qa]
+tools =[search , youtube_qa ,doc_qa]
 llm_with_tools = chat_llm.bind_tools(tools)
 print(llm_with_tools)
 

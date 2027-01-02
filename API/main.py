@@ -1,10 +1,10 @@
 import traceback
 from fastapi import FastAPI , HTTPException , UploadFile , File
-from schema import InputSchema , OutputSchema
+from API.schema import InputSchema , OutputSchema
 from fastapi.responses import StreamingResponse
-from rag_pipeline import build_chain_for_video
+from Rag_Pipelines.rag_pipeline import build_chain_for_video
 from cache_layer import get_cache_result, save_new_cache
-from rag_tool2 import make_doc_id , index_pdf , build_doc_chain
+from Rag_Pipelines.rag_tool2 import make_doc_id , index_pdf , build_doc_chain
 from pydantic import BaseModel
 from fastapi.concurrency import run_in_threadpool
 import os, tempfile

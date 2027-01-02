@@ -1,9 +1,9 @@
 import redis
-from schema import InputSchema , OutputSchema
+from API.schema import InputSchema , OutputSchema
 import json
 import hashlib
 import numpy as np
-from rag_pipeline import build_chain_for_video , embedding
+from Rag_Pipelines.rag_pipeline import build_chain_for_video , embedding
 redis_client = redis.Redis(host='127.0.0.1' , port = 6379 , db = 0)
 
 #adding a threshold for semantic finding in cache 
